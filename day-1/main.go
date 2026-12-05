@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"slices"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -13,91 +13,29 @@ import (
 const INPUT_PATH = "input.txt"
 
 func main() {
-	var inventoryIds = load_input()
+	var inventoryIds = prepare_keyvalues(load_input())
 
-	var alreadyCheck []int = []int{}
-	for range 3 {
-		mostCommont := most_commont_num(inventoryIds, alreadyCheck)
+	sort.Sort(sort.Reverse(inventoryIds))
 
-		alreadyCheck = append(alreadyCheck, mostCommont)
-	}
-
-	var result int = 1
-
-	for _, value := range alreadyCheck {
-		result *= value
-	}
-
+	result := inventoryIds[0].Key * inventoryIds[1].Key * inventoryIds[2].Key
 	fmt.Printf("Multiplying these most commont IDs together gives %d\n", result)
 
-	alreadyCheck = []int{}
-	for range 3 {
-		less_commont := less_commont_num(inventoryIds, alreadyCheck)
-		alreadyCheck = append(alreadyCheck, less_commont)
-	}
+	sort.Sort(inventoryIds)
 
-	result = 1
-	for _, value := range alreadyCheck {
-		result *= value
-	}
-
+	result = inventoryIds[0].Key * inventoryIds[1].Key * inventoryIds[2].Key
 	fmt.Printf("Multiplying these less commont IDs together gives %d\n", result)
 }
 
-func most_commont_num(nums []int, exclude []int) int {
-	var mostCommontID int = nums[0]
-	var lastMostCommontCount int = 1
-	for i := range nums {
-		currentID := nums[i]
-
-		if slices.Contains(exclude, currentID) {
-			continue
-		}
-
-		count := 0
-		for j := range nums {
-			if nums[j] == currentID {
-				count++
-			}
-		}
-
-		if count > lastMostCommontCount {
-			mostCommontID = currentID
-			lastMostCommontCount = count
-		}
-	}
-
-	fmt.Printf("Most Commont id %d with %d\n", mostCommontID, lastMostCommontCount)
-	return mostCommontID
+type KeyValue struct {
+	Key   int
+	Value int
 }
 
-func less_commont_num(nums []int, exclude []int) int {
-	var lestCommontID int = nums[0]
-	var lastlestCommontCount int = 1
+type KeyValues []KeyValue
 
-	for i := range nums {
-		currentID := nums[i]
-
-		if slices.Contains(exclude, currentID) {
-			continue
-		}
-
-		count := 0
-		for j := range nums {
-			if nums[j] != currentID {
-				count++
-			}
-		}
-
-		if count > lastlestCommontCount {
-			lestCommontID = currentID
-			lastlestCommontCount = count
-		}
-	}
-
-	fmt.Printf("Less Commont id %d with %d\n", lestCommontID, len(nums)-lastlestCommontCount)
-	return lestCommontID
-}
+func (k KeyValues) Len() int           { return len(k) }
+func (k KeyValues) Less(i, j int) bool { return k[i].Value < k[j].Value }
+func (k KeyValues) Swap(i, j int)      { k[i], k[j] = k[j], k[i] }
 
 // Util
 func load_input() []int {
@@ -121,6 +59,7 @@ func load_input() []int {
 		if err != nil {
 			panic(err)
 		}
+
 		num, err := strconv.Atoi(strings.Trim(line, "\n"))
 
 		if err != nil {
@@ -130,4 +69,22 @@ func load_input() []int {
 		nums = append(nums, num)
 	}
 	return nums
+}
+
+func prepare_keyvalues(input []int) KeyValues {
+	unique_values := make(map[int]int)
+
+	for _, v := range input {
+		unique_values[v] += 1
+	}
+
+	key_values := make(KeyValues, len(unique_values))
+
+	i := 0
+	for k, v := range unique_values {
+		key_values[i] = KeyValue{k, v}
+		i++
+	}
+
+	return key_values
 }
