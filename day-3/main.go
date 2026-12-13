@@ -17,11 +17,6 @@ func main() {
 	fmt.Printf("Map contains %d squares of trees\n", squares)
 }
 
-type Vector2 struct {
-	row int
-	col int
-}
-
 func check_square_trees(input *[][]rune) (squares int) {
 	for i := 0; i < len(*input)-1; i++ {
 		for j := 0; j < len((*input)[0])-1; j++ {
@@ -43,7 +38,7 @@ func check_square_trees(input *[][]rune) (squares int) {
 	return
 }
 
-func gen_rhomboid_edges(i, j int, incli_row, incli_col int) (edges [4]Vector2) {
+func gen_rhomboid_edges(i, j int, incli_row, incli_col int) (edges [4][2]int) {
 	for z := range edges {
 		row := i
 		col := j
@@ -52,44 +47,35 @@ func gen_rhomboid_edges(i, j int, incli_row, incli_col int) (edges [4]Vector2) {
 			row += incli_row
 			col += incli_col
 		case 2:
-			row = edges[1].row + incli_col
-			col = edges[1].col - incli_row
+			row = edges[1][0] + incli_col
+			col = edges[1][1] - incli_row
 		case 3:
 			row += incli_col
 			col -= incli_row
 		}
 
-		edges[z] = Vector2{row, col}
+		edges[z] = [2]int{row, col}
 	}
 
 	return
 }
 
-func check_shape(input *[][]rune, shape [4]Vector2) bool {
+func check_shape(input *[][]rune, shape [4][2]int) bool {
 	for _, point := range shape {
-		if point.row < 0 || point.col < 0 {
+		if point[0] < 0 || point[1] < 0 {
 			return false
 		}
 
-		if point.row > len(*input)-1 || point.col > len((*input)[0])-1 {
+		if point[0] > len(*input)-1 || point[1] > len((*input)[0])-1 {
 			return false
 		}
 
-		if (*input)[point.row][point.col] != TREE_CHAR {
+		if (*input)[point[0]][point[1]] != TREE_CHAR {
 			return false
 		}
 	}
 
 	return true
-}
-
-func check_square_already_in(arr [][4]Vector2, input [4]Vector2) bool {
-	for _, val := range arr {
-		if val[0] == input[0] && val[1] == input[1] && val[2] == input[2] && val[3] == input[3] {
-			return true
-		}
-	}
-	return false
 }
 
 // Util
