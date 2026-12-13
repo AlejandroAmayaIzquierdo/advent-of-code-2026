@@ -23,34 +23,27 @@ type Vector2 struct {
 }
 
 func check_square_trees(input *[][]rune) (squares int) {
-	squares_check := [][4]Vector2{}
-	lenght := 1
-	for lenght <= len(*input)-1 {
-		for i := 0; i < len(*input)-1; i++ {
-			for j := 0; j < len((*input)[0])-1; j++ {
-				if (*input)[i][j] != TREE_CHAR {
-					continue
-				}
+	for i := 0; i < len(*input)-1; i++ {
+		for j := 0; j < len((*input)[0])-1; j++ {
+			if (*input)[i][j] != TREE_CHAR {
+				continue
+			}
 
-				for incli_row := 0; incli_row < lenght-1; incli_row++ {
-					for incli_col := lenght; incli_col > 0; incli_col-- {
-						edges := gen_rhomboid_edges(i, j, incli_row, incli_col)
-						if check_shape(input, edges) && !check_square_already_in(squares_check, edges) {
-							squares_check = append(squares_check, edges)
-							squares++
-						}
+			for incli_row := 0; incli_row < len((*input)[0])-1; incli_row++ {
+				for incli_col := len((*input)[0]); incli_col > 0; incli_col-- {
+					edges := gen_rhomboid_edges(i, j, incli_row, incli_col)
+					if check_shape(input, edges) {
+						squares++
 					}
 				}
 			}
 		}
-		lenght++
 	}
 
 	return
 }
 
 func gen_rhomboid_edges(i, j int, incli_row, incli_col int) (edges [4]Vector2) {
-	// length := incli_col + incli_row
 	for z := range edges {
 		row := i
 		col := j
@@ -73,22 +66,21 @@ func gen_rhomboid_edges(i, j int, incli_row, incli_col int) (edges [4]Vector2) {
 }
 
 func check_shape(input *[][]rune, shape [4]Vector2) bool {
-	num_of_points := 0
 	for _, point := range shape {
 		if point.row < 0 || point.col < 0 {
-			continue
+			return false
 		}
 
 		if point.row > len(*input)-1 || point.col > len((*input)[0])-1 {
-			continue
+			return false
 		}
 
-		if (*input)[point.row][point.col] == TREE_CHAR {
-			num_of_points++
+		if (*input)[point.row][point.col] != TREE_CHAR {
+			return false
 		}
 	}
 
-	return num_of_points == 4
+	return true
 }
 
 func check_square_already_in(arr [][4]Vector2, input [4]Vector2) bool {
